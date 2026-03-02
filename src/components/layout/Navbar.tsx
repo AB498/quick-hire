@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
 
@@ -21,7 +22,7 @@ export default function Navbar() {
         <>
             <nav className="w-full max-w-[1440px] mx-auto px-4 lg:px-[124px] h-[78px] flex justify-between items-center relative z-50">
                 <div className="flex items-center gap-[48px]">
-                    <div className="flex items-center gap-2">
+                    <Link href="/" className="flex items-center gap-2">
                         <div className="w-[32px] h-[32px] relative cursor-pointer">
                             <Image
                                 src="/footer/icons/logo-icon.svg"
@@ -31,10 +32,10 @@ export default function Navbar() {
                             />
                         </div>
                         <div className="text-[#25324b] text-[24px] tracking-[-0.24px] font-bold font-clash leading-[1.5]">QuickHire</div>
-                    </div>
+                    </Link>
                     {/* Desktop Menu */}
                     <div className="hidden lg:flex items-center justify-center gap-[32px]">
-                        <div className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Find Jobs</div>
+                        <Link href="/jobs" className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Find Jobs</Link>
                         <div className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Browse Companies</div>
                     </div>
                 </div>

@@ -1,126 +1,38 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 interface Job {
-    id: string;
+    _id: string;
     title: string;
     company: string;
     location: string;
-    logo: string;
-    type: string;
-    tags: { label: string; color: string }[];
+    category: string;
+    description: string;
+    logo?: string;
+    job_type?: string;
+    tags?: { label: string; color: string }[];
+    created_at: string;
 }
 
-const jobsCol1: Job[] = [
-    {
-        id: "l1",
-        title: "Social Media Assistant",
-        company: "Nomad",
-        location: "Paris, France",
-        logo: "/latest-jobs/icons/nomad.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-    {
-        id: "l2",
-        title: "Brand Designer",
-        company: "Dropbox",
-        location: "San Fransisco, USA",
-        logo: "/latest-jobs/icons/dropbox.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-    {
-        id: "l3",
-        title: "Interactive Developer",
-        company: "Terraform",
-        location: "Hamburg, Germany",
-        logo: "/latest-jobs/icons/terraform.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-    {
-        id: "l4",
-        title: "HR Manager",
-        company: "Packer",
-        location: "Lucern, Switzerland",
-        logo: "/latest-jobs/icons/packer.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-];
-
-const jobsCol2: Job[] = [
-    {
-        id: "l5",
-        title: "Social Media Assistant",
-        company: "Netlify",
-        location: "Paris, France",
-        logo: "/latest-jobs/icons/netlify.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-    {
-        id: "l6",
-        title: "Brand Designer",
-        company: "Maze",
-        location: "San Fransisco, USA",
-        logo: "/latest-jobs/icons/maze.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-    {
-        id: "l7",
-        title: "Interactive Developer",
-        company: "Udacity",
-        location: "Hamburg, Germany",
-        logo: "/latest-jobs/icons/udacity.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-    {
-        id: "l8",
-        title: "HR Manager",
-        company: "Webflow",
-        location: "Lucern, Switzerland",
-        logo: "/latest-jobs/icons/webflow.svg",
-        type: "Full-Time",
-        tags: [
-            { label: "Marketing", color: "yellow" },
-            { label: "Design", color: "purple" },
-        ],
-    },
-];
-
 function JobCard({ job }: { job: Job }) {
+    // Use the logo from the database if available, otherwise fallback to name-based logic
+    const logoSrc = job.logo || `/latest-jobs/icons/${job.company.toLowerCase()}.svg`;
+
     return (
-        <div className="bg-white p-4 lg:p-6 flex flex-col lg:flex-row gap-6 lg:gap-6 items-start border border-transparent lg:border-white hover:border-brands-primary/20 transition-all cursor-pointer shadow-sm lg:shadow-none">
+        <div className="bg-white p-4 lg:p-6 flex flex-col lg:flex-row gap-6 lg:gap-6 items-start border border-transparent lg:border-white hover:border-brands-primary/20 transition-all cursor-pointer shadow-sm lg:shadow-none w-full">
             <div className="w-12 h-12 lg:w-16 lg:h-16 relative flex-shrink-0">
                 <Image
-                    src={job.logo}
+                    src={logoSrc}
                     alt={job.company}
                     fill
                     className="object-contain"
+                    onError={(e: any) => {
+                        e.target.src = "/latest-jobs/icons/nomad.svg";
+                    }}
                 />
             </div>
             <div className="flex flex-col gap-2 flex-grow w-full">
@@ -137,34 +49,46 @@ function JobCard({ job }: { job: Job }) {
                 <div className="flex gap-2 items-center mt-2 flex-wrap">
                     <div className="px-[10px] py-[6px] rounded-[80px] bg-accents-green/10">
                         <span className="text-accents-green font-epilogue font-semibold text-sm leading-[1.6]">
-                            {job.type}
+                            {job.job_type || "Full-Time"}
                         </span>
                     </div>
                     <div className="hidden lg:block w-px h-[26px] bg-neutrals-20 mx-1 self-stretch" />
                     <div className="flex gap-2 flex-wrap">
-                        {job.tags.map((tag, index) => {
-                            let borderColor = "";
-                            let textColor = "";
+                        {job.tags && job.tags.length > 0 ? (
+                            job.tags.map((tag, index) => {
+                                let bgColorClass = "bg-brands-primary/10";
+                                let textColorClass = "text-brands-primary";
+                                const color = tag.color?.toLowerCase();
 
-                            if (tag.color === "yellow") {
-                                textColor = "text-accents-yellow";
-                                borderColor = "border-accents-yellow";
-                            } else if (tag.color === "purple") {
-                                textColor = "text-brands-primary";
-                                borderColor = "border-brands-primary";
-                            }
+                                if (color === "yellow" || color === "accents-yellow") {
+                                    bgColorClass = "bg-[#ffb836]/10";
+                                    textColorClass = "text-[#ffb836]";
+                                } else if (color === "green" || color === "accents-green") {
+                                    bgColorClass = "bg-[#56cdad]/10";
+                                    textColorClass = "text-[#56cdad]";
+                                } else if (color === "purple") {
+                                    bgColorClass = "bg-[#4640de]/10";
+                                    textColorClass = "text-[#4640de]";
+                                }
 
-                            return (
-                                <div
-                                    key={index}
-                                    className={`px-[10px] py-[6px] rounded-[80px] border ${borderColor}`}
-                                >
-                                    <span className={`${textColor} font-epilogue font-semibold text-sm leading-[1.6]`}>
-                                        {tag.label}
-                                    </span>
-                                </div>
-                            );
-                        })}
+                                return (
+                                    <div
+                                        key={index}
+                                        className={`px-[10px] py-[6px] rounded-[80px] ${bgColorClass}`}
+                                    >
+                                        <span className={`${textColorClass} font-epilogue font-semibold text-sm leading-[1.6]`}>
+                                            {tag.label}
+                                        </span>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <div className="px-[10px] py-[6px] rounded-[80px] border border-brands-primary">
+                                <span className="text-brands-primary font-epilogue font-semibold text-sm leading-[1.6]">
+                                    {job.category}
+                                </span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -173,7 +97,29 @@ function JobCard({ job }: { job: Job }) {
 }
 
 export default function LatestJobs() {
-    const allJobs = [...jobsCol1, ...jobsCol2];
+    const [jobs, set_jobs] = useState<Job[]>([]);
+    const [loading, set_loading] = useState(true);
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+    useEffect(() => {
+        const fetch_jobs = async () => {
+            try {
+                const response = await axios.get(`${API_URL}/api/jobs`);
+                if (response.data.status === "success") {
+                    set_jobs(response.data.data.slice(0, 8)); // Limit to 8 for preview
+                }
+            } catch (error) {
+                console.error("Error fetching latest jobs:", error);
+            } finally {
+                set_loading(false);
+            }
+        };
+        fetch_jobs();
+    }, []);
+
+    const jobsCol1 = jobs.slice(0, 4);
+    const jobsCol2 = jobs.slice(4, 8);
 
     return (
         <section className="relative bg-neutrals-10 pb-10 pt-10 lg:py-[72px] px-4 lg:px-[124px] overflow-hidden">
@@ -196,7 +142,7 @@ export default function LatestJobs() {
                         <span>Latest</span>
                         <span className="text-accents-blue">jobs open</span>
                     </h2>
-                    <button className="hidden lg:flex items-center gap-[16px] text-brands-primary font-semibold text-base leading-[1.6] hover:gap-[20px] transition-all font-epilogue group">
+                    <Link href="/jobs" className="hidden lg:flex items-center gap-[16px] text-brands-primary font-semibold text-base leading-[1.6] hover:gap-[20px] transition-all font-epilogue group">
                         <span>Show all jobs</span>
                         <div className="relative size-6 transition-transform group-hover:translate-x-1">
                             <Image
@@ -206,33 +152,46 @@ export default function LatestJobs() {
                                 className="object-contain"
                             />
                         </div>
-                    </button>
+                    </Link>
                 </div>
 
-                {/* Desktop Grid Layout */}
-                <div className="hidden lg:flex gap-[32px]">
-                    <div className="flex-1 flex flex-col gap-[16px]">
-                        {jobsCol1.map((job) => (
-                            <JobCard key={job.id} job={job} />
-                        ))}
+                {loading ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[32px]">
+                        <div className="flex flex-col gap-4">
+                            {[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-white animate-pulse" />)}
+                        </div>
+                        <div className="flex flex-col gap-4">
+                            {[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-white animate-pulse" />)}
+                        </div>
                     </div>
-                    <div className="flex-1 flex flex-col gap-[16px]">
-                        {jobsCol2.map((job) => (
-                            <JobCard key={job.id} job={job} />
-                        ))}
-                    </div>
-                </div>
+                ) : (
+                    <>
+                        {/* Desktop Grid Layout */}
+                        <div className="hidden lg:flex gap-[32px]">
+                            <div className="flex-1 flex flex-col gap-[16px]">
+                                {jobsCol1.map((job) => (
+                                    <JobCard key={job._id} job={job} />
+                                ))}
+                            </div>
+                            <div className="flex-1 flex flex-col gap-[16px]">
+                                {jobsCol2.map((job) => (
+                                    <JobCard key={job._id} job={job} />
+                                ))}
+                            </div>
+                        </div>
 
-                {/* Mobile Single Column Layout */}
-                <div className="flex lg:hidden flex-col gap-4">
-                    {allJobs.map((job) => (
-                        <JobCard key={job.id} job={job} />
-                    ))}
-                </div>
+                        {/* Mobile Single Column Layout */}
+                        <div className="flex lg:hidden flex-col gap-4">
+                            {jobs.map((job) => (
+                                <JobCard key={job._id} job={job} />
+                            ))}
+                        </div>
+                    </>
+                )}
 
                 {/* Mobile Show All Jobs Link */}
                 <div className="mt-8 lg:hidden">
-                    <button className="flex items-center gap-4 text-brands-primary font-epilogue font-semibold text-base group">
+                    <Link href="/jobs" className="flex items-center gap-4 text-brands-primary font-epilogue font-semibold text-base group">
                         <span>Show all jobs</span>
                         <div className="relative size-6 transition-transform group-hover:translate-x-1">
                             <Image
@@ -242,7 +201,7 @@ export default function LatestJobs() {
                                 className="object-contain"
                             />
                         </div>
-                    </button>
+                    </Link>
                 </div>
             </div>
         </section>
