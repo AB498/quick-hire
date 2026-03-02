@@ -27,6 +27,17 @@ export default function JobDetailsPage() {
     const [job, set_job] = useState<Job | null>(null);
     const [loading, set_loading] = useState(true);
 
+    // Form State
+    const [is_modal_open, set_is_modal_open] = useState(false);
+    const [form_data, set_form_data] = useState({
+        name: "",
+        email: "",
+        resume_link: "",
+        cover_note: ""
+    });
+    const [is_submitting, set_is_submitting] = useState(false);
+    const [status_message, set_status_message] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+
     const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
     useEffect(() => {
@@ -45,6 +56,31 @@ export default function JobDetailsPage() {
         };
         fetch_job();
     }, [id]);
+
+    const handle_submit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        set_is_submitting(true);
+        set_status_message(null);
+
+        try {
+            const response = await axios.post(`${API_URL}/api/applications`, {
+                job_id: id,
+                ...form_data
+            });
+
+            if (response.data.status === "success") {
+                set_status_message({ type: 'success', text: "Application submitted successfully!" });
+                set_form_data({ name: "", email: "", resume_link: "", cover_note: "" });
+            }
+        } catch (error: any) {
+            set_status_message({
+                type: 'error',
+                text: error.response?.data?.message || "Something went wrong. Please try again."
+            });
+        } finally {
+            set_is_submitting(false);
+        }
+    };
 
     if (loading) {
         return (
@@ -113,7 +149,10 @@ export default function JobDetailsPage() {
                             </div>
                         </div>
                         <div className="flex gap-4 w-full lg:w-auto">
-                            <button className="flex-1 lg:flex-none px-8 py-4 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all shadow-lg rounded-sm">
+                            <button
+                                onClick={() => set_is_modal_open(true)}
+                                className="flex-1 lg:flex-none px-8 py-4 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all shadow-lg rounded-sm"
+                            >
                                 Apply Now
                             </button>
                         </div>
@@ -241,6 +280,119 @@ export default function JobDetailsPage() {
                     </aside>
                 </div>
             </div>
+
+            {/* Application Modal */}
+            {is_modal_open && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-[600px] shadow-2xl relative animate-in zoom-in-95 duration-200">
+                        {/* Modal Header */}
+                        <div className="flex justify-between items-center p-6 border-b border-border-gray">
+                            <h2 className="text-2xl font-clash font-semibold text-neutrals-100">Apply to {job.company}</h2>
+                            <button
+                                onClick={() => set_is_modal_open(false)}
+                                className="text-neutrals-60 hover:text-neutrals-100 transition-colors"
+                            >
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div className="p-8">
+                            {status_message?.type === 'success' ? (
+                                <div className="py-12 flex flex-col items-center text-center animate-in zoom-in-95 duration-300">
+                                    <div className="w-20 h-20 bg-accents-green/10 rounded-full flex items-center justify-center mb-6">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#56cdad" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <h3 className="text-3xl font-clash font-semibold text-neutrals-100 mb-2">Thank You!</h3>
+                                    <p className="text-neutrals-80 text-lg">Your application has been submitted successfully to {job.company}.</p>
+                                    <button
+                                        onClick={() => set_is_modal_open(false)}
+                                        className="mt-10 px-8 py-3 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all rounded-sm"
+                                    >
+                                        Close Window
+                                    </button>
+                                </div>
+                            ) : (
+                                <form onSubmit={handle_submit}>
+                                    <div className="space-y-6">
+                                        {status_message?.type === 'error' && (
+                                            <div className="p-4 rounded-sm text-sm font-semibold bg-accents-red/10 text-accents-red">
+                                                {status_message.text}
+                                            </div>
+                                        )}
+
+                                        <div>
+                                            <label className="block text-neutrals-80 font-bold mb-2">Full Name</label>
+                                            <input
+                                                type="text"
+                                                required
+                                                placeholder="Enter your full name"
+                                                className="w-full border border-border-gray p-3 outline-none focus:border-brands-primary transition-colors bg-white text-neutrals-100"
+                                                value={form_data.name}
+                                                onChange={(e) => set_form_data({ ...form_data, name: e.target.value })}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-neutrals-80 font-bold mb-2">Email Address</label>
+                                            <input
+                                                type="email"
+                                                required
+                                                placeholder="Enter your email address"
+                                                className="w-full border border-border-gray p-3 outline-none focus:border-brands-primary transition-colors bg-white text-neutrals-100"
+                                                value={form_data.email}
+                                                onChange={(e) => set_form_data({ ...form_data, email: e.target.value })}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-neutrals-80 font-bold mb-2">Resume Link (URL)</label>
+                                            <input
+                                                type="url"
+                                                required
+                                                placeholder="https://example.com/resume.pdf"
+                                                className="w-full border border-border-gray p-3 outline-none focus:border-brands-primary transition-colors bg-white text-neutrals-100"
+                                                value={form_data.resume_link}
+                                                onChange={(e) => set_form_data({ ...form_data, resume_link: e.target.value })}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-neutrals-80 font-bold mb-2">Cover Note</label>
+                                            <textarea
+                                                required
+                                                rows={4}
+                                                placeholder="Write a brief cover note..."
+                                                className="w-full border border-border-gray p-3 outline-none focus:border-brands-primary transition-colors bg-white resize-none text-neutrals-100"
+                                                value={form_data.cover_note}
+                                                onChange={(e) => set_form_data({ ...form_data, cover_note: e.target.value })}
+                                            ></textarea>
+                                        </div>
+
+                                        <button
+                                            type="submit"
+                                            disabled={is_submitting}
+                                            className="w-full py-4 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all disabled:bg-opacity-50 flex items-center justify-center gap-2 rounded-sm"
+                                        >
+                                            {is_submitting ? (
+                                                <>
+                                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                    Submitting...
+                                                </>
+                                            ) : "Submit Application"}
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <Footer />
         </main>
