@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import axios from "axios";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -223,9 +224,10 @@ export default function JobsPage() {
                         ) : jobs.length > 0 ? (
                             <div className="flex flex-col gap-6">
                                 {jobs.map((job) => (
-                                    <div
+                                    <Link
                                         key={job._id}
-                                        className="bg-white border border-border-gray p-6 lg:p-8 flex flex-col md:flex-row gap-6 items-start md:items-center hover:border-brands-primary/30 hover:shadow-lg transition-all"
+                                        href={`/jobs/${job._id}`}
+                                        className="bg-white border border-border-gray p-6 lg:p-8 flex flex-col md:flex-row gap-6 items-start md:items-center hover:border-brands-primary/30 hover:shadow-lg transition-all cursor-pointer"
                                     >
                                         <div className="w-16 h-16 bg-neutrals-10 rounded-lg flex items-center justify-center p-3 shrink-0">
                                             <Image
@@ -256,14 +258,14 @@ export default function JobsPage() {
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-end gap-3 w-full md:w-auto">
-                                            <button className="w-full md:w-auto px-6 py-3 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all">
+                                            <div className="w-full md:w-auto px-6 py-3 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all text-center">
                                                 Apply Now
-                                            </button>
+                                            </div>
                                             <span className="text-neutrals-60 text-sm">
                                                 {new Date(job.created_at).toLocaleDateString()}
                                             </span>
                                         </div>
-                                    </div>
+                                    </Link>
                                 ))}
                             </div>
                         ) : (

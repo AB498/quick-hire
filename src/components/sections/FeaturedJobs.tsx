@@ -75,9 +75,10 @@ export default function FeaturedJobs() {
                             const logoSrc = job.logo || `/featured-jobs/icons/${job.company.toLowerCase()}.png`;
 
                             return (
-                                <div
+                                <Link
                                     key={job._id}
-                                    className="bg-white border border-[#D6DDEB] p-6 lg:p-[24px] flex flex-col gap-4 lg:gap-[16px] items-start min-h-[300px] min-w-[280px] lg:min-w-0 snap-center lg:snap-align-none"
+                                    href={`/jobs/${job._id}`}
+                                    className="bg-white border border-[#D6DDEB] p-6 lg:p-[24px] flex flex-col gap-4 lg:gap-[16px] items-start min-h-[300px] min-w-[280px] lg:min-w-0 snap-center lg:snap-align-none hover:border-brands-primary/20 transition-all cursor-pointer"
                                 >
                                     <div className="flex justify-between items-start w-full">
                                         <div className="w-10 lg:w-[48px] h-10 lg:h-[48px] relative">
@@ -154,7 +155,7 @@ export default function FeaturedJobs() {
                                             </div>
                                         )}
                                     </div>
-                                </div>
+                                </Link>
                             );
                         })}
                     </div>

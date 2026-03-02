@@ -23,7 +23,7 @@ function JobCard({ job }: { job: Job }) {
     const logoSrc = job.logo || `/latest-jobs/icons/${job.company.toLowerCase()}.svg`;
 
     return (
-        <div className="bg-white p-4 lg:p-6 flex flex-col lg:flex-row gap-6 lg:gap-6 items-start border border-transparent lg:border-white hover:border-brands-primary/20 transition-all cursor-pointer shadow-sm lg:shadow-none w-full">
+        <Link href={`/jobs/${job._id}`} className="bg-white p-4 lg:p-6 flex flex-col lg:flex-row gap-6 lg:gap-6 items-start border border-transparent lg:border-white hover:border-brands-primary/20 transition-all cursor-pointer shadow-sm lg:shadow-none w-full">
             <div className="w-12 h-12 lg:w-16 lg:h-16 relative flex-shrink-0">
                 <Image
                     src={logoSrc}
@@ -92,7 +92,7 @@ function JobCard({ job }: { job: Job }) {
                     </div>
                 </div>
             </div>
-        </div>
+        </Link>
     );
 }
 
