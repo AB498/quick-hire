@@ -37,6 +37,7 @@ export default function Navbar() {
                     <div className="hidden lg:flex items-center justify-center gap-[32px]">
                         <Link href="/jobs" className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Find Jobs</Link>
                         <div className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Browse Companies</div>
+                        <Link href="/admin/dashboard" className="text-brands-primary text-[16px] font-bold font-epilogue cursor-pointer hover:text-opacity-80 transition-all">Post a Job</Link>
                     </div>
                 </div>
 
@@ -83,8 +84,9 @@ export default function Navbar() {
             >
                 <div className={`flex flex-col h-full pt-[100px] px-6 gap-8 transition-all duration-500 delay-100 ${is_menu_open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
                     <div className="flex flex-col gap-6">
-                        <div className="text-[#515b6f] text-[20px] font-semibold font-epilogue cursor-pointer hover:text-brands-primary transition-colors py-2 border-b border-[#f3f3f3]">Find Jobs</div>
+                        <Link href="/jobs" onClick={() => set_is_menu_open(false)} className="text-[#515b6f] text-[20px] font-semibold font-epilogue cursor-pointer hover:text-brands-primary transition-colors py-2 border-b border-[#f3f3f3]">Find Jobs</Link>
                         <div className="text-[#515b6f] text-[20px] font-semibold font-epilogue cursor-pointer hover:text-brands-primary transition-colors py-2 border-b border-[#f3f3f3]">Browse Companies</div>
+                        <Link href="/admin/dashboard" onClick={() => set_is_menu_open(false)} className="text-brands-primary text-[20px] font-bold font-epilogue cursor-pointer py-2 border-b border-[#f3f3f3]">Post a Job</Link>
                     </div>
 
                     <div className="flex flex-col gap-4 mt-auto mb-10">
