@@ -16,7 +16,7 @@ export default function JobCategories() {
     const [categories, setCategories] = useState<category_data[]>([]);
     const [loading, setLoading] = useState(true);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     useEffect(() => {
         const fetchCategories = async () => {

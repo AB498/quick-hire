@@ -22,7 +22,7 @@ export default function AdminJobsPage() {
     const [delete_target_id, set_delete_target_id] = useState<string | null>(null);
     const [is_deleting, set_is_deleting] = useState(false);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     useEffect(() => {
         fetch_jobs();

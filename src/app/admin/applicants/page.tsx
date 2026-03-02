@@ -22,7 +22,7 @@ export default function AdminApplicantsPage() {
     const [loading, set_loading] = useState(true);
     const [view_note_app, set_view_note_app] = useState<Application | null>(null);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     useEffect(() => {
         fetch_applications();

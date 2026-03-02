@@ -18,7 +18,7 @@ export default function LocationPicker({ value, onChange, placeholder, className
     const [db_locations, set_db_locations] = useState<string[]>([]);
     const wrapper_ref = useRef<HTMLDivElement>(null);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     // Fetch actual job locations from DB on mount
     useEffect(() => {

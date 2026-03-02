@@ -34,7 +34,7 @@ export default function JobSearchBar({
     const [is_loading_suggestions, set_is_loading_suggestions] = useState(false);
 
     const search_ref = useRef<HTMLDivElement>(null);
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     // Update internal state if props change (e.g. from URL params)
     useEffect(() => {

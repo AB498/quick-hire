@@ -35,7 +35,7 @@ export default function AdminDashboardPage() {
     const [applications, set_applications] = useState<Application[]>([]);
     const [loading, set_loading] = useState(true);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     useEffect(() => {
         fetch_data();

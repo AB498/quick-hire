@@ -38,7 +38,7 @@ export default function JobDetailsPage() {
     const [is_submitting, set_is_submitting] = useState(false);
     const [status_message, set_status_message] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     useEffect(() => {
         const fetch_job = async () => {

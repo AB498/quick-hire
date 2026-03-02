@@ -50,7 +50,7 @@ function JobsContent() {
     const [location_query, set_location_query] = useState(searchParams.get("location") || "");
     const [selected_category, set_selected_category] = useState(searchParams.get("category") || "All");
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     const fetch_jobs = async () => {
         set_loading(true);

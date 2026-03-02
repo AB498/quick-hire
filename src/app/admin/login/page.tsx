@@ -15,7 +15,7 @@ export default function AdminLoginPage() {
     const [error_message, set_error_message] = useState("");
     const router = useRouter();
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     const handle_login = async (e: React.FormEvent) => {
         e.preventDefault();

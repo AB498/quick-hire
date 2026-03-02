@@ -100,7 +100,7 @@ export default function LatestJobs() {
     const [jobs, set_jobs] = useState<Job[]>([]);
     const [loading, set_loading] = useState(true);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
     useEffect(() => {
         const fetch_jobs = async () => {
