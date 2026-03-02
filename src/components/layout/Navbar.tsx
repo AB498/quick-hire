@@ -3,12 +3,23 @@
 import Link from "next/link";
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
+import NotImplementedModal from "../common/NotImplementedModal";
 
 export default function Navbar() {
     const [is_menu_open, set_is_menu_open] = useState(false);
+    const [not_implemented, set_not_implemented] = useState<{
+        isOpen: boolean;
+        feature: string;
+        reason: string;
+    }>({ isOpen: false, feature: "", reason: "" });
+
+    const open_ni = (feature: string, reason: string) => {
+        set_not_implemented({ isOpen: true, feature, reason });
+        set_is_menu_open(false);
+    };
 
     useEffect(() => {
-        if (is_menu_open) {
+        if (is_menu_open || not_implemented.isOpen) {
             document.body.style.overflow = "hidden";
         } else {
             document.body.style.overflow = "unset";
@@ -16,13 +27,13 @@ export default function Navbar() {
         return () => {
             document.body.style.overflow = "unset";
         };
-    }, [is_menu_open]);
+    }, [is_menu_open, not_implemented.isOpen]);
 
     return (
         <>
-            <nav className="w-full max-w-[1440px] mx-auto px-4 lg:px-[124px] h-[78px] flex justify-between items-center relative z-50">
+            <nav className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1440px] px-4 lg:px-[124px] h-[78px] flex justify-between items-center z-50">
                 <div className="flex items-center gap-[48px]">
-                    <Link href="/" className="flex items-center gap-2">
+                    <Link href="/" className="flex items-center gap-2" onClick={() => set_is_menu_open(false)}>
                         <div className="w-[32px] h-[32px] relative cursor-pointer">
                             <Image
                                 src="/footer/icons/logo-icon.svg"
@@ -36,7 +47,12 @@ export default function Navbar() {
                     {/* Desktop Menu */}
                     <div className="hidden lg:flex items-center justify-center gap-[32px]">
                         <Link href="/jobs" className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Find Jobs</Link>
-                        <div className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors">Browse Companies</div>
+                        <button
+                            onClick={() => open_ni("Browse Companies", "The company directory is currently scheduled for development in our next sprint to ensure verified listings.")}
+                            className="text-[#515b6f] text-[16px] font-medium font-epilogue cursor-pointer hover:text-brands-primary transition-colors bg-transparent border-none p-0"
+                        >
+                            Browse Companies
+                        </button>
                         <Link href="/admin/dashboard" className="text-brands-primary text-[16px] font-bold font-epilogue cursor-pointer hover:text-opacity-80 transition-all">Post a Job</Link>
                     </div>
                 </div>
@@ -45,13 +61,19 @@ export default function Navbar() {
                 <div className="flex items-center gap-4">
                     {/* Desktop Actions */}
                     <div className="hidden lg:flex items-center gap-[16px]">
-                        <div className="px-[24px] py-[12px] flex justify-center items-center cursor-pointer group">
+                        <button
+                            onClick={() => open_ni("Candidate Login", "User authentication is currently undergoing a security audit. Please use the Admin dashboard for now.")}
+                            className="px-[24px] py-[12px] flex justify-center items-center cursor-pointer group bg-transparent border-none appearance-none"
+                        >
                             <span className="text-[#4640de] text-[16px] font-bold font-epilogue group-hover:opacity-80 transition-opacity">Login</span>
-                        </div>
+                        </button>
                         <div className="w-[1px] h-[48px] bg-[#d6ddeb]"></div>
-                        <div className="px-[24px] py-[12px] bg-[#4640de] flex justify-center items-center cursor-pointer hover:bg-slate-800 transition-colors">
+                        <button
+                            onClick={() => open_ni("Registration", "Candidate registration will be enabled once our matching AI is fully calibrated.")}
+                            className="px-[24px] py-[12px] bg-[#4640de] flex justify-center items-center cursor-pointer hover:bg-slate-800 transition-colors border-none appearance-none"
+                        >
                             <span className="text-white text-[16px] font-bold font-epilogue">Sign Up</span>
-                        </div>
+                        </button>
                     </div>
                     {/* Mobile Hamburger */}
                     <div
@@ -85,20 +107,38 @@ export default function Navbar() {
                 <div className={`flex flex-col h-full pt-[100px] px-6 gap-8 transition-all duration-500 delay-100 ${is_menu_open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
                     <div className="flex flex-col gap-6">
                         <Link href="/jobs" onClick={() => set_is_menu_open(false)} className="text-[#515b6f] text-[20px] font-semibold font-epilogue cursor-pointer hover:text-brands-primary transition-colors py-2 border-b border-[#f3f3f3]">Find Jobs</Link>
-                        <div className="text-[#515b6f] text-[20px] font-semibold font-epilogue cursor-pointer hover:text-brands-primary transition-colors py-2 border-b border-[#f3f3f3]">Browse Companies</div>
+                        <button
+                            onClick={() => open_ni("Browse Companies", "Mobile compatibility for company directories is in progress.")}
+                            className="text-[#515b6f] text-[20px] font-semibold font-epilogue cursor-pointer hover:text-brands-primary transition-colors py-2 border-b border-[#f3f3f3] text-left bg-transparent border-none p-0"
+                        >
+                            Browse Companies
+                        </button>
                         <Link href="/admin/dashboard" onClick={() => set_is_menu_open(false)} className="text-brands-primary text-[20px] font-bold font-epilogue cursor-pointer py-2 border-b border-[#f3f3f3]">Post a Job</Link>
                     </div>
 
                     <div className="flex flex-col gap-4 mt-auto mb-10">
-                        <div className="w-full py-4 flex justify-center items-center border border-[#4640de] rounded-lg cursor-pointer active:bg-slate-50 transition-colors">
+                        <button
+                            onClick={() => open_ni("Candidate Login", "Please use the desktop version for full candidate access.")}
+                            className="w-full py-4 flex justify-center items-center border border-[#4640de] rounded-lg cursor-pointer bg-transparent appearance-none"
+                        >
                             <span className="text-[#4640de] text-[18px] font-bold font-epilogue">Login</span>
-                        </div>
-                        <div className="w-full py-4 bg-[#4640de] flex justify-center items-center rounded-lg cursor-pointer active:bg-slate-800 hover:bg-slate-800 transition-colors">
+                        </button>
+                        <button
+                            onClick={() => open_ni("Registration", "Candidate registration is currently restricted to pre-vetted applicants.")}
+                            className="w-full py-4 bg-[#4640de] flex justify-center items-center rounded-lg cursor-pointer bg-[#4640de] transition-colors border-none appearance-none"
+                        >
                             <span className="text-white text-[18px] font-bold font-epilogue">Sign Up</span>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </div>
+
+            <NotImplementedModal
+                isOpen={not_implemented.isOpen}
+                onClose={() => set_not_implemented({ ...not_implemented, isOpen: false })}
+                featureName={not_implemented.feature}
+                reason={not_implemented.reason}
+            />
         </>
     );
 }

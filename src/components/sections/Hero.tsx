@@ -1,34 +1,25 @@
+"use client";
+
 import Image from "next/image";
 import React from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
+import JobSearchBar from "@/components/common/JobSearchBar";
 
 export default function Hero() {
+    const router = useRouter();
+
+    const handle_search = (search: string, location: string) => {
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (location) params.set("location", location);
+        router.push(`/jobs?${params.toString()}`);
+    };
     return (
-        <section className="w-full bg-[#f8f8fd] overflow-hidden relative min-h-[700px] lg:h-[794px]">
-            {/* Background Pattern - Absolute Elements */}
-            <div className="absolute inset-x-0 top-0 h-full pointer-events-none overflow-hidden max-w-[1440px] mx-auto">
-                {/* Pattern 1 */}
-                <div className="absolute left-[192px] lg:left-[580px] top-[340px] lg:top-0 h-full w-[860px]">
-                    <div className="left-[106.43px] top-[51.75px] absolute opacity-40 lg:opacity-60">
-                        <svg width="294" height="355" viewBox="0 0 294 355" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M291.017 211.455L2.25685 351.143L2.00152 143.031L288.836 3.18345L291.017 211.455Z" stroke="#CCCCF5" strokeWidth="4" />
-                        </svg>
-                    </div>
-                </div>
-                {/* Pattern 2 */}
-                <div className="absolute left-[146px] lg:left-[726px] top-[21px] absolute opacity-40 lg:opacity-70">
-                    <svg width="571" height="645" viewBox="0 0 571 645" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M693.623 303.726L2.25848 640.927L2.00139 282.822L570.913 2.74171L693.623 303.726Z" stroke="#CCCCF5" strokeWidth="4" />
-                    </svg>
-                </div>
-            </div>
-
-            {/* Top Navigation */}
-            <Navbar />
-
+        <section className="w-full bg-[#f8f8fd] relative min-h-[700px] pt-[80px]">
             {/* Hero Main Content */}
-            <div className="w-full max-w-[1440px] mx-auto px-4 lg:px-[124px] relative py-12 lg:py-0 lg:mt-[82px] flex lg:block flex-col items-start z-10">
-                <div className="lg:w-[629px] flex flex-col items-start gap-4">
+            <div className="lg:mt-20 w-full max-w-[1440px] mx-auto px-4 lg:px-[124px] h-[700px] py-12 lg:py-0 flex lg:block flex-col items-start z-10">
+                <div className="z-30 lg:w-[629px] flex flex-col items-start gap-4">
                     <h1 className="font-clash font-semibold leading-[1.1] text-neutrals-100 max-w-[533px] text-[48px] lg:text-[72px]">
                         Discover more than <br />
                         <span className="text-accents-blue">5000+ Jobs</span>
@@ -46,44 +37,33 @@ export default function Hero() {
                     </p>
 
                     {/* Search Component */}
-                    <div className="w-full lg:w-[852px] bg-white p-4 lg:p-4 mt-8 flex flex-col lg:flex-row items-center gap-4 shadow-xl border border-[#d6ddeb] lg:border-none">
-                        <div className="flex-1 w-full flex items-center gap-3 px-2 border-b lg:border-b-0 lg:border-r border-[#d6ddeb] pb-4 lg:pb-0">
-                            <div className="shrink-0">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle cx="11.7666" cy="11.7664" r="8.98856" stroke="#25324B" strokeWidth="2" />
-                                    <path d="M18.0183 18.4849L21.5423 21.9997" stroke="#25324B" strokeWidth="2" strokeLinecap="round" />
-                                </svg>
-                            </div>
-                            <div className="flex-1">
-                                <input type="text" placeholder="Job title or keyword" className="w-full bg-transparent border-none outline-none font-epilogue text-[#25324b] placeholder:text-neutrals-60" />
-                            </div>
-                        </div>
-                        <div className="flex-1 w-full flex items-center gap-3 px-2 border-b lg:border-b-0 lg:border-r border-[#d6ddeb] pb-4 lg:pb-0">
-                            <div className="shrink-0">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M11.9995 21C10.801 21 4.5 15.8984 4.5 10.5633C4.5 6.38664 7.8571 3 11.9995 3C16.1419 3 19.5 6.38664 19.5 10.5633C19.5 15.8984 13.198 21 11.9995 21Z" stroke="#25324B" strokeWidth="2" />
-                                    <circle cx="12" cy="10.5" r="2.5" stroke="#25324B" strokeWidth="2" />
-                                </svg>
-                            </div>
-                            <div className="flex-1 flex items-center justify-between">
-                                <input type="text" defaultValue="Florence, Italy" className="w-full bg-transparent border-none outline-none font-epilogue text-[#25324b]" />
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="cursor-pointer">
-                                    <path d="M12.6666 5.6665L7.99992 10.3332L3.33325 5.6665" stroke="#7C8493" strokeWidth="2" strokeLinecap="round" />
-                                </svg>
-                            </div>
-                        </div>
-                        <button className="w-full lg:w-auto px-7 py-3.5 bg-brands-primary text-white font-bold font-epilogue text-lg hover:bg-slate-800 transition-colors shadow-lg">
-                            Search my job
-                        </button>
+                    <div className="w-full lg:w-[852px] mt-8 z-30">
+                        <JobSearchBar
+                            onSearch={handle_search}
+                            buttonText="Search my job"
+                        />
                     </div>
 
                     <div className="text-neutrals-100 font-epilogue opacity-70 text-[16px] mt-4">
                         Popular : <span className="font-medium">UI Designer, UX Researcher, Android, Admin</span>
                     </div>
                 </div>
+                <div className="absolute inset-0 z-0 overflow-hidden">
+                    {/* Background Pattern - Absolute Elements */}
+                    <div className="absolute right-0 bottom-64 h-full pointer-events-none overflow-visible max-w-[997px] h-[794px] mx-auto">
+                        {/* Pattern 1 */}
+                        <svg width="1267" height="1165" viewBox="0 0 1267 1165" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.6" d="M741.983 241.69L453.223 381.379L452.968 173.266L739.802 33.4188L741.983 241.69Z" stroke="#CCCCF5" stroke-width="4" />
+                            <path opacity="0.7" d="M1244.59 303.726L553.226 640.927L552.969 282.822L1121.88 2.74171L1244.59 303.726Z" stroke="#CCCCF5" stroke-width="4" />
+                            <path opacity="0.7" d="M940.763 561.712L385.226 843.869L385 505.662L940.762 221.708L940.763 561.712Z" stroke="#CCCCF5" stroke-width="4" />
+                            <path opacity="0.7" d="M641.763 908.691L126.225 1160.92L126.002 852.683L641.762 598.653L641.763 908.691Z" stroke="#CCCCF5" stroke-width="4" />
+                        </svg>
+
+                    </div>
+                </div>
 
                 {/* Hero Man Image - Desktop Only */}
-                <div className="hidden lg:block absolute right-[100px] -top-[50px] w-[501px] h-[707px]">
+                <div className="z-10 hidden lg:block absolute right-[100px] bottom-0 w-[501px] h-[707px]">
                     <Image
                         src="/hero/images/hero-man.png"
                         alt="Hero"
@@ -91,6 +71,17 @@ export default function Hero() {
                         height={707}
                         className="object-contain"
                     />
+                </div>
+
+                <div className="absolute inset-0 z-20 overflow-hidden">
+                    {/* Pattern 3 - Bottom Right Rectangle */}
+                    <div className="hidden z-10 lg:flex absolute bottom-0 right-0 translate-y-4/6 h-[1216px] w-[483px] items-center justify-center">
+                        <div className="flex-none rotate-[64deg] w-[483px] h-[1216px]">
+                            <svg preserveAspectRatio="none" width="100%" height="100%" viewBox="0 0 283.384 716.252" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M0 0L282.671 137.868L283.384 716.252L2.24231 579.383L0 0Z" fill="#FFFFFF" />
+                            </svg>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

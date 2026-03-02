@@ -1,4 +1,4 @@
-const check_role = (...allowed_roles) => {
+const role = (...allowed_roles) => {
     return (req, res, next) => {
         try {
             const user_role = req.headers['role'];
@@ -15,4 +15,4 @@ const check_role = (...allowed_roles) => {
     };
 };
 
-export default check_role;
+export default role;

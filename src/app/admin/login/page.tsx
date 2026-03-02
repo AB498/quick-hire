@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <main className="min-h-screen bg-white font-epilogue flex flex-col">
+        <main className="min-h-screen bg-white font-epilogue flex flex-col pt-[80px]">
             <Navbar />
 
             <div className="flex-1 flex items-center justify-center py-20 px-4 bg-[#f8f8fd]">

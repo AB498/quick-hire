@@ -11,7 +11,7 @@ import rateLimit from 'express-rate-limit';
 
 // Project Imports
 import router from './_src/route/api.js';
-import dbConnect from './_src/utility/dbConnect.js';
+import db from './_src/utility/db.js';
 
 // App Initialization
 const express_app = express();
@@ -32,7 +32,7 @@ const rate_limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 3000 });
 express_app.use(rate_limiter);
 
 // Database Connection
-await dbConnect();
+await db();
 
 // API Routes
 express_app.use("/api", router);

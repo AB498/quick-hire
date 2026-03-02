@@ -84,7 +84,7 @@ export default function JobDetailsPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-white">
+            <div className="min-h-screen bg-white pt-[80px]">
                 <Navbar />
                 <div className="max-w-[1192px] mx-auto py-20 px-4">
                     <div className="h-40 bg-neutrals-10 animate-pulse rounded-xl mb-8" />
@@ -103,7 +103,7 @@ export default function JobDetailsPage() {
 
     if (!job) {
         return (
-            <div className="min-h-screen bg-white flex flex-col">
+            <div className="min-h-screen bg-white flex flex-col pt-[80px]">
                 <Navbar />
                 <div className="flex-1 flex items-center justify-center">
                     <div className="text-center">
@@ -119,7 +119,7 @@ export default function JobDetailsPage() {
     }
 
     return (
-        <main className="min-h-screen bg-white font-epilogue">
+        <main className="min-h-screen bg-white font-epilogue pt-[80px]">
             <Navbar />
 
             {/* Header Section */}

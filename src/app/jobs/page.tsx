@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import JobSearchBar from "@/components/common/JobSearchBar";
 
 interface Job {
     _id: string;
@@ -37,12 +39,16 @@ const JOB_TYPES = [
     "Contract",
 ];
 
-export default function JobsPage() {
+function JobsContent() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
     const [jobs, set_jobs] = useState<Job[]>([]);
     const [loading, set_loading] = useState(true);
-    const [search_query, set_search_query] = useState("");
-    const [location_query, set_location_query] = useState("");
-    const [selected_category, set_selected_category] = useState("All");
+
+    const [search_query, set_search_query] = useState(searchParams.get("search") || "");
+    const [location_query, set_location_query] = useState(searchParams.get("location") || "");
+    const [selected_category, set_selected_category] = useState(searchParams.get("category") || "All");
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -50,9 +56,13 @@ export default function JobsPage() {
         set_loading(true);
         try {
             const params: any = {};
-            if (search_query) params.search = search_query;
-            if (selected_category !== "All") params.category = selected_category;
-            if (location_query) params.location = location_query;
+            const q = searchParams.get("search");
+            const loc = searchParams.get("location");
+            const cat = searchParams.get("category");
+
+            if (q) params.search = q;
+            if (cat && cat !== "All") params.category = cat;
+            if (loc) params.location = loc;
 
             const response = await axios.get(`${API_URL}/api/jobs`, { params });
             if (response.data.status === "success") {
@@ -65,21 +75,46 @@ export default function JobsPage() {
         }
     };
 
+    const update_url = (q?: string, loc?: string, cat?: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+
+        if (q !== undefined) {
+            q ? params.set("search", q) : params.delete("search");
+        }
+        if (loc !== undefined) {
+            loc ? params.set("location", loc) : params.delete("location");
+        }
+        if (cat !== undefined) {
+            (cat && cat !== "All") ? params.set("category", cat) : params.delete("category");
+        }
+
+        router.push(`/jobs?${params.toString()}`);
+    };
+
     useEffect(() => {
         fetch_jobs();
-    }, [selected_category]); // Re-fetch when category changes
+        set_search_query(searchParams.get("search") || "");
+        set_location_query(searchParams.get("location") || "");
+        set_selected_category(searchParams.get("category") || "All");
+    }, [searchParams]);
 
-    const handle_search = (e: React.FormEvent) => {
-        e.preventDefault();
-        fetch_jobs();
+    const handle_search = (search: string, location: string) => {
+        set_search_query(search);
+        set_location_query(location);
+        update_url(search, location, selected_category);
+    };
+
+    const handle_category_change = (cat: string) => {
+        set_selected_category(cat);
+        update_url(undefined, undefined, cat);
     };
 
     return (
-        <main className="min-h-screen bg-white font-epilogue">
+        <main className="min-h-screen bg-white font-epilogue pt-[80px]">
             <Navbar />
 
             {/* Header / Search Section */}
-            <section className="bg-[#f8f8fd] py-16 px-4 lg:px-[124px] relative overflow-hidden">
+            <section className="bg-[#f8f8fd] py-16 px-4 lg:px-[124px] relative">
                 <div className="max-w-[1192px] mx-auto relative z-10 text-center flex flex-col items-center">
                     <h1 className="font-clash text-[48px] lg:text-[72px] font-semibold text-neutrals-100 mb-4 leading-tight">
                         Find your <span className="text-accents-blue">dream job</span>
@@ -89,50 +124,21 @@ export default function JobsPage() {
                     </p>
 
                     {/* Search Bar */}
-                    <form
-                        onSubmit={handle_search}
-                        className="w-full max-w-[900px] bg-white p-2 flex flex-col lg:flex-row items-center gap-2 shadow-xl border border-border-gray"
-                    >
-                        <div className="flex-1 w-full flex items-center gap-3 px-4 py-3 border-b lg:border-b-0 lg:border-r border-border-gray">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="shrink-0">
-                                <circle cx="11" cy="11" r="8" stroke="#25324B" strokeWidth="2" />
-                                <path d="M21 21L16.65 16.65" stroke="#25324B" strokeWidth="2" strokeLinecap="round" />
-                            </svg>
-                            <input
-                                type="text"
-                                placeholder="Job title or keyword"
-                                value={search_query}
-                                onChange={(e) => set_search_query(e.target.value)}
-                                className="w-full outline-none text-neutrals-100 placeholder:text-neutrals-60"
-                            />
-                        </div>
-                        <div className="flex-1 w-full flex items-center gap-3 px-4 py-3">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="shrink-0">
-                                <path d="M12 21C12 21 4 14 4 9C4 4.58172 7.58172 1 12 1C16.4183 1 20 4.58172 20 9C20 14 12 21 12 21Z" stroke="#25324B" strokeWidth="2" />
-                                <circle cx="12" cy="9" r="2.5" stroke="#25324B" strokeWidth="2" />
-                            </svg>
-                            <input
-                                type="text"
-                                placeholder="Location"
-                                value={location_query}
-                                onChange={(e) => set_location_query(e.target.value)}
-                                className="w-full outline-none text-neutrals-100 placeholder:text-neutrals-60"
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            className="w-full lg:w-auto px-8 py-4 bg-brands-primary text-white font-bold hover:bg-opacity-90 transition-all shadow-lg"
-                        >
-                            Search
-                        </button>
-                    </form>
+                    <div className="w-full max-w-[900px]">
+                        <JobSearchBar
+                            initialSearch={search_query}
+                            initialLocation={location_query}
+                            onSearch={handle_search}
+                            buttonText="Search"
+                        />
+                    </div>
 
                     <div className="mt-6 text-neutrals-80 opacity-60 flex gap-2 flex-wrap justify-center">
                         <span>Popular:</span>
                         {["Design", "Engineering", "Marketing"].map(tag => (
                             <button
                                 key={tag}
-                                onClick={() => { set_selected_category(tag); set_search_query(""); }}
+                                onClick={() => { set_selected_category(tag); update_url("", "", tag); }}
                                 className="font-medium hover:text-brands-primary transition-colors"
                             >
                                 {tag}
@@ -167,7 +173,7 @@ export default function JobsPage() {
                                                 type="radio"
                                                 name="category"
                                                 checked={selected_category === cat}
-                                                onChange={() => set_selected_category(cat)}
+                                                onChange={() => handle_category_change(cat)}
                                                 className="w-5 h-5 accent-brands-primary"
                                             />
                                             <span className={`text-lg ${selected_category === cat ? 'text-brands-primary font-semibold' : 'text-neutrals-80 group-hover:text-neutrals-100'}`}>
@@ -272,7 +278,12 @@ export default function JobsPage() {
                             <div className="text-center py-20 bg-neutrals-10 rounded-xl">
                                 <p className="text-xl text-neutrals-80">No jobs found matching your criteria.</p>
                                 <button
-                                    onClick={() => { set_search_query(""); set_selected_category("All"); set_location_query(""); }}
+                                    onClick={() => {
+                                        set_search_query("");
+                                        set_selected_category("All");
+                                        set_location_query("");
+                                        router.push("/jobs");
+                                    }}
                                     className="text-brands-primary font-bold mt-4 underline"
                                 >
                                     Clear all filters
@@ -309,5 +320,13 @@ export default function JobsPage() {
 
             <Footer />
         </main>
+    );
+}
+
+export default function JobsPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-white"><div className="w-12 h-12 border-4 border-brands-primary/20 border-t-brands-primary rounded-full animate-spin"></div></div>}>
+            <JobsContent />
+        </Suspense>
     );
 }

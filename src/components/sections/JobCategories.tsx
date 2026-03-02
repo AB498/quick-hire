@@ -2,67 +2,57 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 
 interface category_data {
-    id: string;
     name: string;
     count: number;
-    icon: string;
-    active?: boolean;
 }
 
-const job_categories: category_data[] = [
-    {
-        id: "design",
-        name: "Design",
-        count: 235,
-        icon: "/job-categories/icons/design.svg",
-    },
-    {
-        id: "sales",
-        name: "Sales",
-        count: 756,
-        icon: "/job-categories/icons/sales.svg",
-    },
-    {
-        id: "marketing",
-        name: "Marketing",
-        count: 140,
-        icon: "/job-categories/icons/marketing.svg",
-    },
-    {
-        id: "finance",
-        name: "Finance",
-        count: 325,
-        icon: "/job-categories/icons/finance.svg",
-    },
-    {
-        id: "technology",
-        name: "Technology",
-        count: 436,
-        icon: "/job-categories/icons/technology.svg",
-    },
-    {
-        id: "engineering",
-        name: "Engineering",
-        count: 542,
-        icon: "/job-categories/icons/engineering.svg",
-    },
-    {
-        id: "business",
-        name: "Business",
-        count: 211,
-        icon: "/job-categories/icons/business.svg",
-    },
-    {
-        id: "human-resource",
-        name: "Human Resource",
-        count: 346,
-        icon: "/job-categories/icons/human-resource.svg",
-    },
-];
-
 export default function JobCategories() {
+    const router = useRouter();
+    const [categories, setCategories] = useState<category_data[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const response = await axios.get(`${API_URL}/api/jobs/categories`);
+                if (response.data.status === "success") {
+                    setCategories(response.data.data.slice(0, 8)); // Top 8 categories
+                }
+            } catch (error) {
+                console.error("Error fetching job categories:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCategories();
+    }, [API_URL]);
+
+    const handleCategoryClick = (categoryName: string) => {
+        const params = new URLSearchParams();
+        params.set("category", categoryName);
+        router.push(`/jobs?${params.toString()}`);
+    };
+
+    // Helper to resolve icon dynamically or fallback
+    const getCategoryIcon = (categoryName: string) => {
+        const slug = categoryName.toLowerCase().replace(/[^a-z0-9]/g, '-');
+        const knownIcons = ['design', 'sales', 'marketing', 'finance', 'technology', 'engineering', 'business', 'human-resource'];
+
+        if (knownIcons.includes(slug)) {
+            return `/job-categories/icons/${slug}.svg`;
+        }
+        // Fallback generic icon (business as default)
+        return `/job-categories/icons/business.svg`;
+    };
+
     return (
         <section className="bg-white py-10 lg:py-[72px] px-4 lg:px-[124px]">
             <div className="max-w-[1240px] mx-auto">
@@ -88,45 +78,54 @@ export default function JobCategories() {
                     </Link>
                 </div>
 
-                {/* Cards Container */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
-                    {job_categories.map((category_item) => (
-                        <div
-                            key={category_item.id}
-                            className="p-4 lg:p-8 border border-solid border-border-gray bg-white transition-all cursor-pointer group hover:bg-brands-primary hover:border-brands-primary hover:shadow-md flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-8"
-                        >
-                            {/* Icon Container */}
-                            <div className="size-10 lg:size-12 relative flex-shrink-0 group-hover:brightness-0 group-hover:invert">
-                                <Image
-                                    src={category_item.icon}
-                                    alt=""
-                                    fill
-                                    className="object-contain"
-                                />
-                            </div>
+                {loading ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+                            <div key={i} className="h-[200px] border border-border-gray bg-neutrals-10 animate-pulse" />
+                        ))}
+                    </div>
+                ) : (
+                    /* Cards Container */
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
+                        {categories.map((category_item) => (
+                            <div
+                                key={category_item.name}
+                                onClick={() => handleCategoryClick(category_item.name)}
+                                className="p-4 lg:p-8 border border-solid border-border-gray bg-white transition-all cursor-pointer group hover:bg-brands-primary hover:border-brands-primary hover:shadow-md flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-8"
+                            >
+                                {/* Icon Container */}
+                                <div className="size-10 lg:size-12 relative flex-shrink-0 group-hover:brightness-0 group-hover:invert">
+                                    <Image
+                                        src={getCategoryIcon(category_item.name)}
+                                        alt={category_item.name}
+                                        fill
+                                        className="object-contain"
+                                    />
+                                </div>
 
-                            {/* Text and Actions */}
-                            <div className="flex-1 lg:w-full">
-                                <h3 className="font-clash text-[20px] lg:text-2xl font-semibold leading-[1.2] lg:mb-3 text-neutrals-100 group-hover:text-white" style={{ fontFeatureSettings: "'cv11'" }}>
-                                    {category_item.name}
-                                </h3>
-                                <div className="flex items-center justify-between lg:justify-start lg:gap-4 group/item">
-                                    <p className="font-epilogue text-base lg:text-lg leading-[1.6] text-neutrals-60 group-hover:text-white/80">
-                                        {category_item.count} jobs available
-                                    </p>
-                                    <div className="relative size-6 transition-transform group-hover/item:translate-x-1">
-                                        <Image
-                                            src="/job-categories/icons/arrow-right.svg"
-                                            alt=""
-                                            fill
-                                            className="group-hover:brightness-0 group-hover:invert"
-                                        />
+                                {/* Text and Actions */}
+                                <div className="flex-1 lg:w-full">
+                                    <h3 className="font-clash text-[20px] lg:text-2xl font-semibold leading-[1.2] lg:mb-3 text-neutrals-100 group-hover:text-white truncate" style={{ fontFeatureSettings: "'cv11'" }}>
+                                        {category_item.name}
+                                    </h3>
+                                    <div className="flex items-center justify-between lg:justify-start lg:gap-4 group/item">
+                                        <p className="font-epilogue text-base lg:text-lg leading-[1.6] text-neutrals-60 group-hover:text-white/80">
+                                            {category_item.count} jobs available
+                                        </p>
+                                        <div className="relative size-6 transition-transform group-hover/item:translate-x-1">
+                                            <Image
+                                                src="/job-categories/icons/arrow-right.svg"
+                                                alt=""
+                                                fill
+                                                className="group-hover:brightness-0 group-hover:invert"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                )}
 
                 {/* Mobile Show All Jobs - Only visible on small screens */}
                 <div className="mt-8 lg:hidden">
@@ -146,5 +145,3 @@ export default function JobCategories() {
         </section>
     );
 }
-
-

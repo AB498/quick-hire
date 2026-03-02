@@ -99,11 +99,11 @@ export default function FeaturedJobs() {
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-col gap-[2px]">
+                                    <div className="flex flex-col gap-[2px] w-full">
                                         <h3 className="text-neutrals-100 font-epilogue text-[18px] font-semibold leading-[1.6]">
                                             {job.title}
                                         </h3>
-                                        <div className="flex items-center gap-[8px] text-neutrals-80 font-epilogue font-normal text-base leading-[1.6]">
+                                        <div className="flex items-center gap-[8px] text-neutrals-80 font-epilogue font-normal text-base leading-[1.6] whitespace-nowrap truncate">
                                             <span>{job.company}</span>
                                             <div className="w-1 h-1 rounded-full bg-neutrals-80 opacity-30" />
                                             <span>{job.location}</span>

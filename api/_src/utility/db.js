@@ -14,25 +14,21 @@ if (!cached) {
   cached = global.mongoose = { conn: null, promise: null };
 }
 
-const dbConnect = async () => {
-  // 1️⃣ Reuse existing connection
+const db = async () => {
   if (cached.conn) {
     return cached.conn;
   }
 
-  // 2️⃣ Create new connection only once
   if (!cached.promise) {
     cached.promise = mongoose
       .connect(MONGO_URL, {
         bufferCommands: false,
       })
       .then((mongooseInstance) => {
-        console.log("✅ Database Connected");
         return mongooseInstance;
       })
       .catch((err) => {
-        console.error("❌ Database Connection Failed:", err);
-        cached.promise = null; // reset so next call can retry
+        cached.promise = null;
         throw err;
       });
   }
@@ -41,4 +37,4 @@ const dbConnect = async () => {
   return cached.conn;
 };
 
-export default dbConnect;
+export default db;

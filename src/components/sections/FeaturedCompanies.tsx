@@ -12,7 +12,7 @@ export default function FeaturedCompanies() {
                 <div className="relative h-[40px] w-full max-w-[153px]">
                     <Image alt="Vodafone" className="object-contain object-left" fill src="/landing/logos/vodafone.svg" />
                 </div>
-                <div className="relative h-[32px] w-full max-w-[82px] lg:opacity-30">
+                <div className="relative h-[32px] w-full max-w-[82px]">
                     <Image alt="Intel" className="object-contain object-left lg:object-center" fill src="/landing/logos/intel.svg" />
                 </div>
                 <div className="relative h-[32px] w-full max-w-[108px]">
@@ -21,7 +21,7 @@ export default function FeaturedCompanies() {
                 <div className="relative h-[28px] w-full max-w-[116px]">
                     <Image alt="AMD" className="object-contain object-left lg:object-center" fill src="/landing/logos/amd.svg" />
                 </div>
-                <div className="relative h-[24px] w-full max-w-[182px] lg:opacity-30">
+                <div className="relative h-[24px] w-full max-w-[182px]">
                     <Image alt="Tesla" className="object-contain object-left lg:object-center" fill src="/landing/logos/tesla.svg" />
                 </div>
             </div>

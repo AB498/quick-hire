@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 QuickHire - Professional Job Board Application
 
-## Getting Started
+QuickHire is a modern, full-stack job board application built with **Next.js 14**, **Node.js/Express**, and **MongoDB**. It features a premium design based on Figma specifications, real-time search with live suggestions, and a robust admin dashboard.
 
-First, run the development server:
+## Key Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Search & Discovery
+- **Live Search Suggestions**: Instant suggestions for job titles and locations as you type.
+- **Persistent URL Filtering**: All search queries, locations, and categories are synced with the URL, allowing perfect link sharing.
+- **Smart Location Picker**: Integrated with the `country-state-city` database for accurate global location selection.
+- **Category Filtering**: Quickly browse jobs by industry (Design, Technology, etc.).
+
+### Application Flow
+- **Detailed Job Pages**: Full responsive description views with responsibilities and requirements.
+- **Seamless Applying**: Integrated application form with validation for Email, Name, and URLs.
+- **Atomic Submissions**: Success/Error states handled gracefully with professional modals.
+
+### Admin Portal (`/admin/login`)
+- **Dashboard Overview**: At-a-glance stats for total jobs, applications, and recent activity.
+- **Job Management**: Complete flow to post new jobs (with Location Picker) and delete existing ones.
+- **Applicant Tracking**: View a complete list of applicants, their resumes, and cover notes.
+- **JWT Authentication**: Secure login for administrative tasks.
+
+---
+
+## Tech Stack
+
+**Frontend:**
+- **Framework**: Next.js 14 (App Router)
+- **Styling**: Tailwind CSS
+- **Icons**: Lucide React & Custom SVG
+- **State/Data**: Axios, React Hooks
+
+**Backend:**
+- **Environment**: Node.js & Express
+- **Database**: MongoDB (Mongoose)
+- **Auth**: JSON Web Tokens (JWT)
+- **Validation**: Custom validation logic for professional security
+
+---
+
+## Run Locally
+
+### 1. Prerequisites
+- Node.js (v18+)
+- MongoDB (Running locally or a MongoDB Atlas URI)
+
+### 2. Environment Setup
+Create a `.env` in the root (for Frontend):
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a `.env` in the `api` folder:
+```env
+PORT=3001
+MONGO_URI=mongodb://localhost:27017/quick-hire
+JWT_SECRET=your_super_secret_key
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Installation
+```powershell
+# Install Frontend Dependencies
+npm install
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Install Backend Dependencies
+cd api
+npm install
+```
 
-## Learn More
+### 4. Database Seeding
+We've provided a script to prepopulate the database with professional job listings and an admin user.
+```powershell
+# From the project root
+node api/seed/index.js
+```
+**Admin Credentials (Default):**
+- **Email**: `admin@gmail.com`
+- **Password**: `password123`
 
-To learn more about Next.js, take a look at the following resources:
+### 5. Start the Application
+Run both concurrently:
+```powershell
+# Terminal 1: Frontend
+npm run dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Terminal 2: Backend
+cd api
+node index.js
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Project Structure
+```text
+├── api/                # Express Backend
+│   ├── _src/           # Controller, Routes, Middleware, Models
+│   ├── seed/           # Unified Seeder Script
+│   └── index.js        # Entry Point
+├── src/                # Next.js Frontend
+│   ├── app/            # App Router Pages (Jobs, Admin, etc.)
+│   ├── components/     # Reusable UI & Section Components
+│   ├── lib/            # Utilities
+│   └── styles/         # Global CSS
+└── public/             # Static Assets & Icons
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---

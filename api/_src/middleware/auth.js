@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-const Authentication = async (req, res, next) => {
+const auth = async (req, res, next) => {
     try {
         const auth_header = req.headers['authorization'];
         if (!auth_header) {
@@ -29,4 +29,4 @@ const Authentication = async (req, res, next) => {
     }
 };
 
-export default Authentication;
+export default auth;
